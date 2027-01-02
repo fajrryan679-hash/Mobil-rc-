@@ -1,254 +1,78 @@
-
-<!doctype html>
-<html lang="id"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#17202b">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Mobil RC">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-<title>Kendali Mobil RC</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Mobil RC</title>
 <style>
-:root{color-scheme:light dark;--bg:#e9edf2;--fg:#17202b;--btn:#fff;--on:#f5c518}
-@media(prefers-color-scheme:dark){:root{--bg:#17202b;--fg:#eef2f6;--btn:#2b394a}}
-body{background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;text-align:center;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom))}
-button,input{font:inherit;color:var(--fg);background:var(--btn);border:2px solid #1556b0;border-radius:10px;padding:10px}
-.sub{font-size:.9rem;opacity:.8;margin-top:-10px}
-.pad{display:grid;grid-template-columns:repeat(3,90px);gap:10px;justify-content:center;margin:24px}
-.pad button{height:90px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.pad button.aktif{background:var(--on);color:#17202b}
-input{width:40px;text-align:center}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{background:#101b2d;color:#eef4ff;font-family:system-ui,sans-serif;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:18px;padding:calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-size:24px}
+#status{font-size:13px;color:#93a6c4;margin-top:4px}
+button{font:inherit;font-weight:700;color:inherit;border:0;background:#1d2c47;border-radius:18px;touch-action:none}
+#konek{background:#2ee6c5;color:#06231e;padding:12px 18px;border-radius:99px;touch-action:manipulation}
+#layar{background:#0a1220;border:1px solid #27395a;border-radius:24px;text-align:center;padding:18px}
+#arah{font-size:34px;font-weight:800;color:#2ee6c5}
+#kode{font-size:13px;color:#93a6c4}
+.lampu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lampu button{padding:18px}
+.lampu .nyala{background:#ffc940;color:#2b1d00}
+main{display:flex;justify-content:center;align-items:center;gap:14px}
+.pad{background:#0a1220;border:2px solid #27395a;border-radius:99px;padding:8px;display:flex;gap:8px}
+.tegak{flex-direction:column;width:38%}
+.datar{width:58%}
+.pad button{border-radius:99px;font-size:30px;flex:1}
+.tegak button{height:118px}
+.datar button{height:118px}
+.pad small{display:block;font-size:12px}
+.pad button.tekan{background:#2ee6c5;color:#06231e}
+body{justify-content:center;align-items:center;background:radial-gradient(circle at 50% 35%,#1c3157,#0b1322 70%) fixed}
+header,#layar,.lampu,main{width:100%;max-width:400px}
+header{flex-direction:column;text-align:center}
+h1{font-size:28px}
+#layar{background:#ffffff0d;border-color:#ffffff1f;box-shadow:0 12px 32px #0006}
+.pad{background:#ffffff0a;border-color:#ffffff1f}
+button{background:linear-gradient(#2a3e63,#1a2842);box-shadow:inset 0 1px #ffffff22,0 6px 14px #0005}
+#konek{background:#2ee6c5}
+.lampu .nyala{background:#ffc940;box-shadow:0 0 22px #ffc94088}
+.pad button.tekan{background:#2ee6c5;box-shadow:0 0 24px #2ee6c588;transform:scale(.95)}
 </style></head><body>
-<h1>Kendali Mobil RC</h1>
-<p class="sub">Mode: Tekan &amp; Tahan (otomatis Stop saat dilepas)</p>
-<button id="sambung">Sambungkan</button>
-<p id="status" role="status">Belum tersambung</p>
-<div class="pad">
-<span></span><button data-k="maju">Maju<br>W</button><span></span>
-<button data-k="kiri">Kiri<br>A</button><button data-k="stop">Stop<br>Spasi</button><button data-k="kanan">Kanan<br>D</button>
-<span></span><button data-k="mundur">Mundur<br>S</button><span></span>
-</div>
-<p><button data-l="depan">Lampu depan (1)</button> <button data-l="belakang">Lampu belakang (2)</button></p>
-<p><label>Kecepatan <input id="speed" type="range" min="0" max="100" value="50" style="width:200px"></label></p>
-<p>Huruf yang dikirim (samakan dengan kode Arduino)</p>
-<p>Maju <input id="cmd-maju" value="F" maxlength="1">
-Mundur <input id="cmd-mundur" value="B" maxlength="1">
-Kiri <input id="cmd-kiri" value="L" maxlength="1">
-Kanan <input id="cmd-kanan" value="R" maxlength="1">
-Stop <input id="cmd-stop" value="S" maxlength="1"></p>
+<header><div><h1>Mobil RC</h1><div id="status">Belum tersambung</div></div><button id="konek">Sambungkan</button></header>
+<div id="layar"><div id="arah">Berhenti</div><div id="kode">Terkirim: S</div></div>
+<div class="lampu"><button data-lampu="1">Lampu depan</button><button data-lampu="2">Lampu belakang</button></div>
+<main>
+ <div class="pad tegak"><button data-k="F">▲<small>Maju</small></button><button data-k="B">▼<small>Mundur</small></button></div>
+ <div class="pad datar"><button data-k="L">◀<small>Kiri</small></button><button data-k="R">▶<small>Kanan</small></button></div>
+</main>
 <script>
-// Daftarkan Service Worker agar bisa dipasang ke layar utama & dibuka offline
-if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
-  window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('./sw.js').catch(()=>{});
-  });
-}
-
-let bleDevice=null, bleServer=null, bleCharacteristic=null;
 const $=id=>document.getElementById(id);
-const commandInput=k=>$('cmd-'+k);
-const SERVICE_UUID='0000ffe0-0000-1000-8000-00805f9b34fb';
-const CHARACTERISTIC_UUID='0000ffe1-0000-1000-8000-00805f9b34fb';
-
-let aktif=null;
-let tombolDitahan=null;
-let pointerAktifId=null;
-
-// Antrean kirim BLE agar perintah F dan S tidak bentrok (GATT busy)
-let sedangKirim=false;
-let perintahBerikutnya=null;
-
-$('sambung').onclick=async()=>{
-  if(!navigator.bluetooth){
-    $('status').textContent='Bluetooth BLE tidak didukung browser ini. Buka dengan Chrome lewat HTTPS atau localhost.';
-    return;
-  }
-  if(bleCharacteristic){$('status').textContent='Sudah tersambung';return;}
+const nama={F:'Maju',B:'Mundur',L:'Kiri',R:'Kanan',S:'Berhenti'};
+let writer=null, antre=Promise.resolve(), tahan=[];
+// Bagian koneksi: ganti di sini jika aplikasi lama memakai cara lain
+function kirim(h){
+  if(!writer){$('kode').textContent='Belum terkirim: sambungkan dulu';return}
+  antre=antre.then(()=>writer.write(new TextEncoder().encode(h)))
+    .then(()=>$('kode').textContent='Terkirim: '+h)
+    .catch(()=>{writer=null;$('status').textContent='Koneksi terputus'});
+}
+$('konek').onclick=async()=>{
+  if(!('serial' in navigator)){$('status').textContent='Bluetooth tidak didukung di sini';return}
   try{
-    $('status').textContent='Memilih perangkat BLE...';
-    bleDevice=await navigator.bluetooth.requestDevice({
-      acceptAllDevices:true,
-      optionalServices:[SERVICE_UUID]
-    });
-    bleDevice.addEventListener('gattserverdisconnected',()=>{
-      bleCharacteristic=null; bleServer=null;
-      aktif=null; tombolDitahan=null; pointerAktifId=null;
-      perintahBerikutnya=null; sedangKirim=false;
-      $('status').textContent='Bluetooth terputus';
-      document.querySelectorAll('.pad button').forEach(x=>x.classList.remove('aktif'));
-    });
-    bleServer=await bleDevice.gatt.connect();
-    const service=await bleServer.getPrimaryService(SERVICE_UUID);
-    bleCharacteristic=await service.getCharacteristic(CHARACTERISTIC_UUID);
-    $('status').textContent='Tersambung: '+(bleDevice.name||'perangkat BLE');
-  }catch(e){
-    bleCharacteristic=null;
-    $('status').textContent='Gagal tersambung: '+(e.message||e)+' (periksa UUID BLE modul).';
-  }
+    const port=await navigator.serial.requestPort();
+    await port.open({baudRate:9600});
+    writer=port.writable.getWriter();
+    $('status').textContent='Tersambung';
+  }catch(e){$('status').textContent='Gagal tersambung, coba lagi'}
 };
-
-async function tulisKeBle(t){
-  if(!bleCharacteristic){
-    $('status').textContent='Belum tersambung ke BLE.';
-    return false;
-  }
-  try{
-    const data=new TextEncoder().encode(String(t));
-    const props=bleCharacteristic.properties;
-    if(props.writeWithoutResponse && bleCharacteristic.writeValueWithoutResponse){
-      await bleCharacteristic.writeValueWithoutResponse(data);
-    }else if(props.write && bleCharacteristic.writeValueWithResponse){
-      await bleCharacteristic.writeValueWithResponse(data);
-    }else if(bleCharacteristic.writeValue){
-      await bleCharacteristic.writeValue(data);
-    }else{
-      throw new Error('Karakteristik BLE tidak memiliki izin tulis');
-    }
-    $('status').textContent='Tersambung: '+(bleDevice.name||'BLE')+' | Terkirim: '+String(t);
-    return true;
-  }catch(e){
-    $('status').textContent='Gagal mengirim perintah: '+(e.message||e);
-    return false;
-  }
-}
-
-async function prosesAntrean(){
-  if(sedangKirim) return;
-  sedangKirim=true;
-  let berhasilTerakhir=false;
-  while(perintahBerikutnya!==null){
-    const t=perintahBerikutnya;
-    perintahBerikutnya=null;
-    berhasilTerakhir=await tulisKeBle(t);
-  }
-  sedangKirim=false;
-  return berhasilTerakhir;
-}
-
-function teks(t){
-  if(!bleCharacteristic){
-    $('status').textContent='Belum tersambung ke BLE.';
-    return false;
-  }
-  perintahBerikutnya=String(t);
-  prosesAntrean();
-  return true;
-}
-
-function tandaiAktif(k){
-  document.querySelectorAll('.pad button').forEach(x=>x.classList.toggle('aktif',x.dataset.k===k));
-}
-
-function kirim(k){
-  tandaiAktif(k);
-  const field=commandInput(k);
-  if(field){
-    const huruf=field.value.trim().charAt(0);
-    if(huruf) teks(huruf);
-  }
-}
-
-function berhentiOtomatis(){
-  if(tombolDitahan!==null || pointerAktifId!==null){
-    tombolDitahan=null;
-    pointerAktifId=null;
-    kirim('stop');
-  }
-}
-
-// Kontrol keyboard (PC/Laptop)
-const keys={w:'maju',s:'mundur',a:'kiri',d:'kanan',
-  arrowup:'maju',arrowdown:'mundur',arrowleft:'kiri',arrowright:'kanan',' ':'stop'};
-addEventListener('keydown',e=>{
-  const k=keys[e.key.toLowerCase()];
-  if(!k||e.target.tagName==='INPUT')return;
-  e.preventDefault();
-  if(!e.repeat){aktif=e.key.toLowerCase();kirim(k);}
+function gerak(){const h=tahan.length?tahan[tahan.length-1].k:'S';$('arah').textContent=nama[h];kirim(h)}
+document.querySelectorAll('[data-k]').forEach(b=>{
+  b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('tekan');tahan.push({k:b.dataset.k,b});gerak()};
+  b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>{
+    if(!b.classList.contains('tekan'))return;
+    b.classList.remove('tekan');tahan=tahan.filter(t=>t.b!==b);gerak()};
 });
-addEventListener('keyup',e=>{
-  if(e.key.toLowerCase()===aktif){aktif=null;kirim('stop');}
-});
-addEventListener('blur',()=>{
-  aktif=null;
-  if(bleCharacteristic) berhentiOtomatis();
-  else { tombolDitahan=null; pointerAktifId=null; tandaiAktif(null); }
-});
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden && bleCharacteristic){
-    aktif=null;
-    berhentiOtomatis();
-  }
-});
-
-// Kontrol tombol layar: tekan & tahan untuk bergerak, lepas otomatis Stop (S)
-document.querySelectorAll('.pad button').forEach(btn=>{
-  const k=btn.dataset.k;
-  btn.addEventListener('contextmenu',e=>e.preventDefault());
-
-  if(k==='stop'){
-    btn.addEventListener('pointerdown',e=>{
-      e.preventDefault();
-      tombolDitahan=null;
-      pointerAktifId=null;
-      kirim('stop');
-    });
-    return;
-  }
-
-  btn.addEventListener('pointerdown',e=>{
-    e.preventDefault();
-    tombolDitahan=btn;
-    pointerAktifId=e.pointerId;
-    try{btn.setPointerCapture(e.pointerId);}catch(_){}
-    kirim(k);
-  });
-
-  const lepas=e=>{
-    if(tombolDitahan!==btn) return;
-    if(e.pointerId!==undefined && pointerAktifId!==null && e.pointerId!==pointerAktifId) return;
-    berhentiOtomatis();
-  };
-  btn.addEventListener('pointerup',lepas);
-  btn.addEventListener('pointercancel',lepas);
-  btn.addEventListener('lostpointercapture',lepas);
-  btn.addEventListener('touchend',lepas);
-  btn.addEventListener('touchcancel',lepas);
-});
-
-// Pengaman tambahan jika jari dilepas di luar area tombol
-window.addEventListener('pointerup',e=>{
-  if(pointerAktifId!==null && e.pointerId===pointerAktifId){
-    berhentiOtomatis();
-  }
-});
-window.addEventListener('pointercancel',e=>{
-  if(pointerAktifId!==null && e.pointerId===pointerAktifId){
-    berhentiOtomatis();
-  }
-});
-
-let depan=false;
-function lampu(n){
-  if(n==='depan'){
-    if(teks(depan?'w':'W')) depan=!depan;
-  }else{
-    teks('K');
-  }
-}
-document.querySelectorAll('[data-l]').forEach(btn=>{
-  btn.onclick=()=>{lampu(btn.dataset.l);btn.blur();};
-});
-addEventListener('keydown',e=>{
-  if(e.repeat||e.target.tagName==='INPUT')return;
-  if(e.key==='1')lampu('depan');
-  if(e.key==='2')lampu('belakang');
-});
-
-// Arduino menerima angka 0-100 satu per satu untuk pengaturan kecepatan.
-$('speed').addEventListener('input',e=>teks(e.target.value));
-</script>
-</body></html>
-```
+document.querySelectorAll('[data-lampu]').forEach(b=>b.onclick=()=>{b.classList.toggle('nyala');kirim(b.dataset.lampu)});
+function stop(){tahan.forEach(t=>t.b.classList.remove('tekan'));tahan=[];gerak()}
+addEventListener('blur',stop);
+document.addEventListener('visibilitychange',()=>document.hidden&&stop());
+addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('selectstart',e=>e.preventDefault());
+</script></body></html>
